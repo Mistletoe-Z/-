@@ -16,6 +16,8 @@ import java.util.List;
  */
 public class HeroAircraft extends AbstractAircraft {
     private static HeroAircraft instance = null; //懒汉式单例生成
+    //初始生命值（原 100，现 +100）
+    private static final int INITIAL_HP = 200;
     //子弹威力
     private int power = 30;
 
@@ -39,9 +41,14 @@ public class HeroAircraft extends AbstractAircraft {
             instance = new HeroAircraft(
                     ScreenConfig.WINDOW_WIDTH / 2,
                     ScreenConfig.WINDOW_HEIGHT - ImageManager.HERO_IMAGE.getHeight() ,
-                    0, 0, 100);
+                    0, 0, INITIAL_HP);
         }
         return instance;
+    }
+
+    /** 当前是否为基础射击模式（直射一列），未拾取火力道具 */
+    public boolean isBasicShootMode(){
+        return strategy == shootDefault;
     }
 
 
