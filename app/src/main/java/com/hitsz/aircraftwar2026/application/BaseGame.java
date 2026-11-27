@@ -190,11 +190,27 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
 
     @Override
     public void run() {
+        long perfSumUpdate = 0, perfSumDraw = 0, perfMax = 0;
+        int perfFrames = 0;
         while (running) {
             long start = SystemClock.uptimeMillis();
 
             updateGame();
+            long afterUpdate = SystemClock.uptimeMillis();
             drawFrame();
+            long afterDraw = SystemClock.uptimeMillis();
+
+            // 性能日志：每 50 帧输出一次逻辑/绘制平均耗时，便于排查卡顿（Logcat 搜 GamePerf）
+            perfSumUpdate += afterUpdate - start;
+            perfSumDraw += afterDraw - afterUpdate;
+            perfMax = Math.max(perfMax, afterDraw - start);
+            if (++perfFrames == 50) {
+                Log.d("GamePerf", "avg update=" + perfSumUpdate / 50.0 + "ms draw=" + perfSumDraw / 50.0
+                        + "ms maxFrame=" + perfMax + "ms heroBullets=" + heroBullets.size()
+                        + " enemyBullets=" + enemyBullets.size() + " enemies=" + enemyAircrafts.size());
+                perfSumUpdate = perfSumDraw = perfMax = 0;
+                perfFrames = 0;
+            }
 
             if (checkResultAction()) {
                 break;
@@ -416,7 +432,8 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     private void drawFrame() {
         Canvas canvas = null;
         try {
-            canvas = surfaceHolder.lockCanvas();
+            // 硬件加速画布（API 26+）：缩放绘制全屏背景由 GPU 完成，比软件画布快得多
+            canvas = surfaceHolder.lockHardwareCanvas();
             if (canvas == null) {
                 return;
             }
