@@ -72,6 +72,7 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     //英雄机和敌机射击周期
     protected double shootCycle = 10;
     private int shootCounter = 0;
+    private int heroShootCounter = 0;
 
     //当前玩家分数
     protected int score = 0;
@@ -245,11 +246,18 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     // ---------------- Action 各部分 ----------------
 
     private void shootAction() {
+        // 英雄机单独计时：基础射击模式射速为原来的 2 倍（周期减半），
+        // 拾取火力道具后的散射/环射保持原射速
+        heroShootCounter++;
+        double heroCycle = heroAircraft.isBasicShootMode() ? shootCycle / 2 : shootCycle;
+        if (heroShootCounter >= heroCycle) {
+            heroShootCounter = 0;
+            heroBullets.addAll(heroAircraft.shoot());
+        }
+
         shootCounter++;
         if (shootCounter >= shootCycle) {
             shootCounter = 0;
-            // 英雄机射击
-            heroBullets.addAll(heroAircraft.shoot());
             // 敌机射击
             for (AbstractAircraft enemyAircraft : enemyAircrafts) {
                 enemyBullets.addAll(enemyAircraft.shoot());

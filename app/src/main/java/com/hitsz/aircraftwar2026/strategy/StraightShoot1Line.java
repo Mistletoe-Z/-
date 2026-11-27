@@ -16,6 +16,8 @@ public class StraightShoot1Line implements ShootStrategy {
     private int shootNum = 1;
     //子弹标量飞行速度
     private int bulletSpeed = 5;
+    //英雄机子弹飞行速度（原 5，现为 2 倍），敌机仍用 bulletSpeed
+    private static final int HERO_BULLET_SPEED = 10;
     //多子弹发散角,子弹越多圆心越大，方便改变弹道形状
     private double spreadAngle = 2.0;//比较密集
 
@@ -36,7 +38,8 @@ public class StraightShoot1Line implements ShootStrategy {
 //            double angleOffset = (i - (shootNum - 1) / 2.0) * spreadAngle;
 //            double radian = Math.toRadians(baseAngle + angleOffset);
             int speedX = 0;
-            int speedY = aircraft.getSpeedY()+direction* bulletSpeed;
+            int speed = (direction == -1) ? HERO_BULLET_SPEED : bulletSpeed;
+            int speedY = aircraft.getSpeedY()+direction* speed;
             if(aircraft instanceof com.hitsz.aircraftwar2026.aircraft.HeroAircraft){
                 bullet = new HeroBullet(x + (i*2 - shootNum + 1)*bulletshiftx, y, speedX, speedY, power);
             }else{
