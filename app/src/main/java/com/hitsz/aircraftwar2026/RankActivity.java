@@ -11,7 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.hitsz.aircraftwar2026.dao.Record;
 import com.hitsz.aircraftwar2026.dao.RecordDao;
-import com.hitsz.aircraftwar2026.dao.RecordDaoFileImpl;
+import com.hitsz.aircraftwar2026.dao.RecordDaoSqliteImpl;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,7 +67,7 @@ public class RankActivity extends AppCompatActivity {
     /** 切换难度：换一个 DAO，重新读取数据并刷新列表 */
     private void switchDifficulty(String d) {
         difficulty = d;
-        dao = new RecordDaoFileImpl(this, difficulty);
+        dao = new RecordDaoSqliteImpl(this, difficulty);
         refresh();
         for (int i = 0; i < tabs.length; i++) {
             boolean selected = DIFFICULTIES[i].equals(difficulty);

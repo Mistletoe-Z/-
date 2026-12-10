@@ -21,7 +21,7 @@ import com.hitsz.aircraftwar2026.application.HardGame;
 import com.hitsz.aircraftwar2026.application.NormalGame;
 import com.hitsz.aircraftwar2026.dao.Record;
 import com.hitsz.aircraftwar2026.dao.RecordDao;
-import com.hitsz.aircraftwar2026.dao.RecordDaoFileImpl;
+import com.hitsz.aircraftwar2026.dao.RecordDaoSqliteImpl;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -126,7 +126,7 @@ public class GameActivity extends AppCompatActivity {
                     }
                     String time = new SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
                             .format(new Date());
-                    RecordDao dao = new RecordDaoFileImpl(this, difficulty);
+                    RecordDao dao = new RecordDaoSqliteImpl(this, difficulty);
                     dao.addRecord(new Record(name, score, time));
                     openRank();
                 })
