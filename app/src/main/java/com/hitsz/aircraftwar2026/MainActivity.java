@@ -1,60 +1,67 @@
 package com.hitsz.aircraftwar2026;
 
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.os.Message;
-import android.widget.Toast;
+import android.view.View;
+import android.widget.CompoundButton;
+import android.widget.Switch;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
-
-import com.hitsz.aircraftwar2026.application.BaseGame;
-import com.hitsz.aircraftwar2026.application.EasyGame;
 
 /**
- * 实验二 步骤4：交互与逻辑收尾。
- * 触屏事件控制英雄机，敌机生成、碰撞判定、计分接回游戏循环。
- * 子线程不能直接操作 UI，游戏结束时通过 Handler 把消息发回主线程，这里先用 Toast 提示得分。
+ * 开始页面：选择难度进入游戏、打开排行榜、音乐开关。
  */
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements View.OnClickListener {
 
-    private BaseGame game;
+    public static final String EXTRA_DIFFICULTY = "difficulty";
+    public static final String EXTRA_MUSIC = "music";
 
-    private final Handler handler = new Handler(Looper.getMainLooper()) {
-        @Override
-        public void handleMessage(Message msg) {
-            if (msg.what == BaseGame.MSG_GAME_OVER) {
-                Toast.makeText(MainActivity.this, "游戏结束，得分：" + msg.arg1,
-                        Toast.LENGTH_LONG).show();
-            }
-        }
-    };
+    private static final String PREFS = "settings";
+    private static final String KEY_MUSIC = "music_enabled";
+
+    private Switch musicSwitch;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // 全屏沉浸：隐藏状态栏/导航栏，避免盖住得分和生命值
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        WindowInsetsControllerCompat controller =
-                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        controller.hide(WindowInsetsCompat.Type.systemBars());
-        controller.setSystemBarsBehavior(
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        setContentView(R.layout.activity_main);
 
-        // 默认使用简单模式
-        game = new EasyGame(this, handler);
-        setContentView(game);
+        findViewById(R.id.btn_easy).setOnClickListener(this);
+        findViewById(R.id.btn_normal).setOnClickListener(this);
+        findViewById(R.id.btn_hard).setOnClickListener(this);
+
+        // 音乐开关：状态保存在 SharedPreferences，下次启动依然有效
+        musicSwitch = findViewById(R.id.switch_music);
+        musicSwitch.setChecked(getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_MUSIC, true));
+        musicSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                        .edit().putBoolean(KEY_MUSIC, isChecked).apply();
+            }
+        });
     }
 
     @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        handler.removeCallbacksAndMessages(null);
-        if (game != null) {
-            game.stopLoop();
+    public void onClick(View v) {
+        int id = v.getId();
+        if (id == R.id.btn_easy) {
+            startGame("EASY");
+        } else if (id == R.id.btn_normal) {
+            startGame("NORMAL");
+        } else if (id == R.id.btn_hard) {
+            startGame("HARD");
         }
+    }
+
+    /** 用 Intent 携带难度、音乐开关跳转到游戏页面 */
+    private void startGame(String difficulty) {
+        Intent intent = new Intent(this, GameActivity.class);
+        intent.putExtra(EXTRA_DIFFICULTY, difficulty);
+        intent.putExtra(EXTRA_MUSIC, musicSwitch.isChecked());
+        startActivity(intent);
     }
 }

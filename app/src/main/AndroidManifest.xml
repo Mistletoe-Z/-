@@ -23,6 +23,11 @@
             </intent-filter>
         </activity>
 
+        <!-- 游戏页面：SurfaceView -->
+        <activity
+            android:name=".GameActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
     </application>
 
