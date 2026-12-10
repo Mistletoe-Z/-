@@ -31,6 +31,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         findViewById(R.id.btn_easy).setOnClickListener(this);
         findViewById(R.id.btn_normal).setOnClickListener(this);
         findViewById(R.id.btn_hard).setOnClickListener(this);
+        findViewById(R.id.btn_rank).setOnClickListener(this);
 
         // 音乐开关：状态保存在 SharedPreferences，下次启动依然有效
         musicSwitch = findViewById(R.id.switch_music);
@@ -54,6 +55,10 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             startGame("NORMAL");
         } else if (id == R.id.btn_hard) {
             startGame("HARD");
+        } else if (id == R.id.btn_rank) {
+            Intent intent = new Intent(this, RankActivity.class);
+            intent.putExtra(EXTRA_DIFFICULTY, "EASY");
+            startActivity(intent);
         }
     }
 

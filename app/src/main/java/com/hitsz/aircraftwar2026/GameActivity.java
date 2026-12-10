@@ -19,6 +19,9 @@ import com.hitsz.aircraftwar2026.application.BaseGame;
 import com.hitsz.aircraftwar2026.application.EasyGame;
 import com.hitsz.aircraftwar2026.application.HardGame;
 import com.hitsz.aircraftwar2026.application.NormalGame;
+import com.hitsz.aircraftwar2026.dao.Record;
+import com.hitsz.aircraftwar2026.dao.RecordDao;
+import com.hitsz.aircraftwar2026.dao.RecordDaoFileImpl;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -102,16 +105,39 @@ public class GameActivity extends AppCompatActivity {
         AudioManager.getInstance().release();
     }
 
-    /** 游戏结束：显示得分，点击返回开始页面（排行榜在实验四加入） */
+    /** 游戏结束：输入名字，写入 SQLite，然后跳转排行榜 */
     private void showGameOverDialog(int score) {
         if (isFinishing() || isDestroyed()) {
             return;
         }
+        final EditText input = new EditText(this);
+        input.setHint("请输入名字");
+        input.setSingleLine(true);
+
         new AlertDialog.Builder(this)
                 .setTitle("游戏结束")
-                .setMessage("你的得分为：" + score)
+                .setMessage("你的得分为：" + score + "\n请输入名字记录得分：")
+                .setView(input)
                 .setCancelable(false)
-                .setPositiveButton("返回", (dialog, which) -> finish())
+                .setPositiveButton("确定", (dialog, which) -> {
+                    String name = input.getText().toString().trim();
+                    if (name.isEmpty()) {
+                        name = "匿名";
+                    }
+                    String time = new SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
+                            .format(new Date());
+                    RecordDao dao = new RecordDaoFileImpl(this, difficulty);
+                    dao.addRecord(new Record(name, score, time));
+                    openRank();
+                })
+                .setNegativeButton("不记录", (dialog, which) -> openRank())
                 .show();
+    }
+
+    private void openRank() {
+        Intent intent = new Intent(this, RankActivity.class);
+        intent.putExtra(MainActivity.EXTRA_DIFFICULTY, difficulty);
+        startActivity(intent);
+        finish();
     }
 }
