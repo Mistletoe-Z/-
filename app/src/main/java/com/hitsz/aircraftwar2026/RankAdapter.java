@@ -27,6 +27,12 @@ public class RankAdapter extends BaseAdapter {
     private final Context context;
     private final List<Record> data;
     private final OnDeleteListener listener;
+    /** 本地榜可以删除；云端榜是别人的数据，不显示删除按钮 */
+    private boolean showDelete = true;
+
+    public void setShowDelete(boolean showDelete) {
+        this.showDelete = showDelete;
+    }
 
     public RankAdapter(Context context, List<Record> data, OnDeleteListener listener) {
         this.context = context;
@@ -78,6 +84,8 @@ public class RankAdapter extends BaseAdapter {
         holder.tvScore.setTextColor(color);
         holder.tvTime.setTextColor(color);
 
+        // INVISIBLE 而不是 GONE：保留位置，让各列在两种榜单里对齐
+        holder.btnDelete.setVisibility(showDelete ? View.VISIBLE : View.INVISIBLE);
         holder.btnDelete.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onDelete(record);

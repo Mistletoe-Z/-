@@ -10,7 +10,7 @@
 *.apk
 app/build/
 
-# 服务端(独立 Java 项目)的构建产物与运行时数据库
+# server: build output and runtime database of the standalone Java server
 server/build/
 server/*.db
 server/*.db-journal

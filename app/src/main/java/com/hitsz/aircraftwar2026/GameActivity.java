@@ -1,6 +1,7 @@
 package com.hitsz.aircraftwar2026;
 
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -25,6 +26,7 @@ import com.hitsz.aircraftwar2026.dao.Record;
 import com.hitsz.aircraftwar2026.dao.RecordDao;
 import com.hitsz.aircraftwar2026.dao.RecordDaoSqliteImpl;
 import com.hitsz.aircraftwar2026.net.BattleClient;
+import com.hitsz.aircraftwar2026.net.CloudRankClient;
 import com.hitsz.aircraftwar2026.net.ServerConfig;
 
 import java.text.SimpleDateFormat;
@@ -183,6 +185,12 @@ public class GameActivity extends AppCompatActivity {
                             .format(new Date());
                     RecordDao dao = new RecordDaoSqliteImpl(this, difficulty);
                     dao.addRecord(new Record(name, score, time));
+                    // 同时上传到云排行榜：异步进行，失败也不影响本地记录。
+                    // 结果提示用 ApplicationContext，因为页面马上会关闭
+                    final Context app = getApplicationContext();
+                    CloudRankClient.upload(app, name, score, difficulty, (ok, msg) ->
+                            Toast.makeText(app, ok ? "已上传到云排行榜"
+                                    : "云端上传失败（成绩已保存在本地）：" + msg, Toast.LENGTH_LONG).show());
                     openRank();
                 })
                 .setNegativeButton("不记录", (dialog, which) -> openRank())

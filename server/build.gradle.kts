@@ -15,6 +15,8 @@ java {
 dependencies {
     // JSON 解析/生成
     implementation("com.google.code.gson:gson:2.10.1")
+    // SQLite 的 JDBC 驱动：云排行榜的数据存在服务端的 SQLite 文件里（ranks.db）
+    implementation("org.xerial:sqlite-jdbc:3.46.1.0")
 }
 
 application {
