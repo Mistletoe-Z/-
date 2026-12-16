@@ -51,12 +51,12 @@ public class RankActivity extends AppCompatActivity {
         tabs[0] = findViewById(R.id.tab_easy);
         tabs[1] = findViewById(R.id.tab_normal);
         tabs[2] = findViewById(R.id.tab_hard);
-
+        // 注册点击监听器
         for (int i = 0; i < tabs.length; i++) {
             final String d = DIFFICULTIES[i];
-            tabs[i].setOnClickListener(v -> switchDifficulty(d));
+            tabs[i].setOnClickListener(v -> switchDifficulty(d));//难度页签触发
         }
-        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+        findViewById(R.id.btn_back).setOnClickListener(v -> finish());//返回按钮触发
 
         adapter = new RankAdapter(this, records, this::confirmDelete);
         listView.setAdapter(adapter);
