@@ -1,6 +1,7 @@
 package com.hitsz.aircraftwar2026.application;
 
 import android.content.Context;
+import android.util.Log;
 
 import com.hitsz.aircraftwar2026.R;
 import com.hitsz.aircraftwar2026.music.MyMediaPlayer;
@@ -41,6 +42,16 @@ public class AudioManager {
         soundPool.load("game_over", R.raw.game_over);
     }
 
+    /** 普通背景音乐当前是否正在播放（供测试和界面查询） */
+    public synchronized boolean isNormalBgmPlaying() {
+        return bgm != null && bgm.isPlaying();
+    }
+
+    /** Boss 背景音乐当前是否正在播放 */
+    public synchronized boolean isBossBgmPlaying() {
+        return bossBgm != null && bossBgm.isPlaying();
+    }
+
     public synchronized void setMusicEnabled(boolean enabled) {
         this.musicEnabled = enabled;
         if (!enabled) {
@@ -76,6 +87,7 @@ public class AudioManager {
             return;
         }
         bossPlaying = true;
+        Log.d("Audio", "Boss 出现：暂停普通 BGM，播放 Boss BGM");
         if (bgm != null) {
             bgm.pause();
         }
@@ -90,6 +102,7 @@ public class AudioManager {
             return;
         }
         bossPlaying = false;
+        Log.d("Audio", "Boss 消失：停止 Boss BGM，恢复普通 BGM");
         if (bossBgm != null) {
             bossBgm.release();
         }
@@ -164,9 +177,16 @@ public class AudioManager {
         playEffect("bomb");
     }
 
+    /** 最近一次音效的播放流 id（0 表示没播出），供测试检查 */
+    private volatile int lastEffectStreamId = 0;
+
+    public int getLastEffectStreamId() {
+        return lastEffectStreamId;
+    }
+
     private synchronized void playEffect(String key) {
         if (musicEnabled && soundPool != null) {
-            soundPool.play(key);
+            lastEffectStreamId = soundPool.play(key);
         }
     }
 
