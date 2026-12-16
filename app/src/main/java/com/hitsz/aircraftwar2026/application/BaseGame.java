@@ -77,6 +77,20 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     //当前玩家分数
     protected int score = 0;
 
+    // ---------- 联机对战相关（单机模式下全部不起作用）----------
+    /** 分数变化监听：在游戏线程里被调用，联机时用来把分数发给服务端 */
+    public interface ScoreListener {
+        void onScoreChanged(int score);
+    }
+
+    private volatile ScoreListener scoreListener;
+    private int lastReportedScore = 0;
+    private volatile boolean onlineMode = false;
+    private volatile String opponentName = "对手";
+    private volatile int opponentScore = 0;
+    private volatile boolean opponentDead = false;
+    private final Paint opponentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
     // 当前游戏难度
     private final String difficulty;
     // 根据难度选定的背景图片
@@ -118,6 +132,10 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         textPaint.setTextSize(22);
         textPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
 
+        opponentPaint.setColor(Color.YELLOW);
+        opponentPaint.setTextSize(22);
+        opponentPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+
         surfaceHolder = getHolder();
         surfaceHolder.addCallback(this);
         setFocusable(true);
@@ -125,6 +143,39 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
 
     public String getDifficulty() {
         return difficulty;
+    }
+
+    // ---------- 联机对战：由 GameActivity 在主线程设置，游戏线程读取（volatile 保证可见） ----------
+
+    /** 设置分数监听；联机时每当己方分数变化就会回调 */
+    public void setScoreListener(ScoreListener listener) {
+        this.scoreListener = listener;
+    }
+
+    /** 开启联机模式：画面上显示对手分数 */
+    public void setOnlineMode(String opponentName) {
+        this.opponentName = opponentName;
+        this.onlineMode = true;
+    }
+
+    public void setOpponentScore(int score) {
+        this.opponentScore = score;
+    }
+
+    public void setOpponentDead(boolean dead) {
+        this.opponentDead = dead;
+    }
+
+    /** 己方分数有变化时通知监听者（在游戏线程里调用） */
+    private void reportScoreIfChanged() {
+        int current = score;
+        if (current != lastReportedScore) {
+            lastReportedScore = current;
+            ScoreListener l = scoreListener;
+            if (l != null) {
+                l.onScoreChanged(current);
+            }
+        }
     }
 
     public int getScore() {
@@ -196,6 +247,7 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
             long start = SystemClock.uptimeMillis();
 
             updateGame();
+            reportScoreIfChanged();
             long afterUpdate = SystemClock.uptimeMillis();
             drawFrame();
             long afterDraw = SystemClock.uptimeMillis();
@@ -484,6 +536,11 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         // 绘制得分和生命值
         canvas.drawText("SCORE: " + score, 10, 30, textPaint);
         canvas.drawText("LIFE: " + heroAircraft.getHp(), 10, 55, textPaint);
+        // 联机对战：显示对手的实时分数
+        if (onlineMode) {
+            canvas.drawText(opponentName + ": " + opponentScore + (opponentDead ? "（已阵亡）" : ""),
+                    10, 80, opponentPaint);
+        }
     }
 
     private void paintImageWithPositionRevised(Canvas canvas, List<? extends AbstractFlyingObject> objects) {
